@@ -94,7 +94,7 @@
           {%- endcase -%} 
         {%- endfor -%}
         {%- if section.settings.show_slider -%}
-          {% render 'images-slider', section.blocks%}
+          {% render 'images-slider' %}
         {%- endif -%}
       </div>
     </div>
@@ -492,3 +492,13 @@
   ]
 }
 {% endschema %}
+{% comment %}
+
+This file has been rewritten to preserve the original behavior.
+
+---
+Changes:
+- from: "{% render 'images-slider', section.blocks%}"
+  to: "{% render 'images-slider' %}"
+  position: 5957..5985
+{% endcomment %}
