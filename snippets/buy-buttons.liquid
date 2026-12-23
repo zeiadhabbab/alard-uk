@@ -67,7 +67,22 @@
           class="product-variant-id"
         >
 
-{% if product.tags contains 'trees-for-palestine' and is_sponsorship == false %}
+{%- comment -%}
+  Old certificate box. Hidden on the sponsorship layout, where the occasion picker
+  asks for the dedication instead, unless the product has no occasion variants
+  (no picker is shown then, so this box is the only way to give the details).
+{%- endcomment -%}
+{%- liquid
+  assign show_certificate_box = false
+  if is_sponsorship
+    if product.has_only_default_variant
+      assign show_certificate_box = true
+    endif
+  elsif product.tags contains 'trees-for-palestine'
+    assign show_certificate_box = true
+  endif
+-%}
+{% if show_certificate_box %}
   <style>
     .line-item-property__field label {
       font-size: 14px
