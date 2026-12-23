@@ -158,7 +158,8 @@
     document.addEventListener(
       'submit',
       (event) => {
-        if (!(event.target instanceof HTMLFormElement) || event.target.id !== formId) return;
+        // getAttribute: the form holds an input named "id", so form.id returns that input.
+        if (!(event.target instanceof HTMLFormElement) || event.target.getAttribute('id') !== formId) return;
         if (validate()) return;
         event.preventDefault();
         event.stopImmediatePropagation();
