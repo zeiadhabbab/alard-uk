@@ -1,0 +1,269 @@
+/* ------------------------------------------------------------
+ * Sponsorship / donation layout
+ * main-product section setting `alard_sponsorship_mode` adds `.sponsorship-mode`
+ * to the section. Markup: snippets/sponsorship-occasions.liquid.
+ * Logical properties (inline-start/end) keep this file valid for LTR and RTL.
+ * ---------------------------------------------------------- */
+.sponsorship-mode {
+  --alard-brown: #3a2716;
+  --alard-muted: #7e6b58;
+  --alard-border: #d6cec6;
+  --alard-surface: #f4f0ec;
+  --alard-lime: #b4ca42;
+  --alard-lime-dark: #56632c;
+  --alard-error: #b3261e;
+}
+
+/* One image only: no thumbnails, slider arrows/counter or extra images */
+.sponsorship-mode .thumbnail-slider,
+.sponsorship-mode .product__media-wrapper .slider-buttons,
+.sponsorship-mode .product__media-list > .product__media-item:not(:first-child),
+.sponsorship-mode .product-media-modal__content > :not(:first-child) {
+  display: none !important;
+}
+
+/* Two equal columns on desktop */
+@media screen and (min-width: 990px) {
+  .sponsorship-mode .product:not(.product--no-media) .product__media-wrapper,
+  .sponsorship-mode .product:not(.product--no-media) .product__info-wrapper {
+    max-width: 50%;
+    width: calc(50% - var(--grid-desktop-horizontal-spacing) / 2);
+  }
+}
+
+/* Price: larger and green */
+.sponsorship-mode .pricebpx .price-item,
+.sponsorship-mode .pricebpx .price-item * {
+  color: #55632b;
+  font-size: 4.2rem !important;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+@media screen and (max-width: 749px) {
+  .sponsorship-mode .pricebpx .price-item,
+  .sponsorship-mode .pricebpx .price-item * {
+    font-size: 3.4rem !important;
+  }
+}
+
+/* Occasion picker */
+.sponsorship-occasions {
+  width: 100%;
+  margin-bottom: 1.6rem;
+}
+
+.sponsorship-occasions__label {
+  margin: 0 0 1.2rem;
+  color: var(--alard-brown);
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 2.4rem;
+}
+
+.sponsorship-occasions__list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-bottom: 1.6rem;
+}
+
+@media screen and (min-width: 750px) {
+  .sponsorship-occasions__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sponsorship-occasions__option:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+.sponsorship-occasions__option {
+  display: flex;
+  min-height: 5.6rem;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.2rem 1.4rem;
+  border: 0.1rem solid var(--alard-border);
+  border-radius: 0.8rem;
+  color: var(--alard-brown);
+  background: #fff;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sponsorship-occasions__option:hover {
+  border-color: var(--alard-lime);
+}
+
+.sponsorship-occasions__option:focus-visible {
+  outline: 0.2rem solid var(--alard-lime-dark);
+  outline-offset: 0.2rem;
+}
+
+.sponsorship-occasions__option.is-active {
+  border-color: var(--alard-lime);
+  background: rgba(180, 202, 66, 0.2);
+  box-shadow: inset 0 0 0 0.1rem var(--alard-lime);
+}
+
+.sponsorship-occasions__option[disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.sponsorship-occasions__radio {
+  position: relative;
+  flex: 0 0 2rem;
+  width: 2rem;
+  height: 2rem;
+  border: 0.2rem solid var(--alard-border);
+  border-radius: 50%;
+  background: #fff;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease;
+}
+
+.sponsorship-occasions__option.is-active .sponsorship-occasions__radio {
+  border-color: var(--alard-lime-dark);
+}
+
+.sponsorship-occasions__option.is-active .sponsorship-occasions__radio::after {
+  position: absolute;
+  inset: 0.3rem;
+  border-radius: 50%;
+  background: var(--alard-lime-dark);
+  content: '';
+}
+
+.sponsorship-occasions__icon {
+  display: inline-flex;
+  flex: 0 0 3.6rem;
+  width: 3.6rem;
+  height: 3.6rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--alard-lime-dark);
+  background: var(--alard-surface);
+}
+
+.sponsorship-occasions__option.is-active .sponsorship-occasions__icon {
+  background: #fff;
+}
+
+.sponsorship-occasions__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.sponsorship-occasions__text strong {
+  font-family: var(--font-body-family);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 2rem;
+  letter-spacing: 0.02rem;
+}
+
+.sponsorship-occasions__text small {
+  color: var(--alard-muted);
+  font-size: 1.2rem;
+}
+
+.sponsorship-occasions__error,
+.sponsorship-occasions__recipient-error {
+  margin: -0.6rem 0 1.4rem;
+  color: var(--alard-error);
+  font-size: 1.3rem;
+  line-height: 1.8rem;
+}
+
+.sponsorship-occasions__recipient-error {
+  margin: 0.6rem 0 0;
+}
+
+.sponsorship-occasions [hidden] {
+  display: none !important;
+}
+
+/* Dedication field */
+.sponsorship-occasions__recipient {
+  margin: 0 0 2rem;
+  padding: 1.6rem;
+  border: 0.1rem solid rgba(180, 202, 66, 0.6);
+  border-radius: 0.8rem;
+  background: rgba(180, 202, 66, 0.1);
+  opacity: 0;
+  transform: translateY(-0.6rem);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.sponsorship-occasions__recipient.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+.sponsorship-occasions__recipient-label {
+  display: block;
+  margin-bottom: 0.8rem;
+  color: var(--alard-brown);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 2rem;
+}
+
+.sponsorship-occasions__input {
+  display: block;
+  width: 100%;
+  min-height: 4.8rem;
+  padding: 1.2rem 1.4rem;
+  border: 0.1rem solid var(--alard-border);
+  border-radius: 0.6rem;
+  color: var(--alard-brown);
+  background: #fff;
+  font-family: inherit;
+  font-size: 1.6rem;
+  line-height: 2.2rem;
+  box-sizing: border-box;
+}
+
+.sponsorship-occasions__textarea {
+  min-height: 9.6rem;
+  resize: vertical;
+}
+
+.sponsorship-occasions__input::placeholder {
+  color: var(--alard-muted);
+  opacity: 0.8;
+}
+
+.sponsorship-occasions__input:focus {
+  border-color: var(--alard-lime-dark);
+  outline: none;
+  box-shadow: 0 0 0 0.2rem rgba(162, 181, 45, 0.3);
+}
+
+.sponsorship-occasions__input[aria-invalid='true'] {
+  border-color: var(--alard-error);
+}
+
+.sponsorship-occasions__hint {
+  margin: 0.8rem 0 0;
+  color: var(--alard-muted);
+  font-size: 1.2rem;
+  line-height: 1.6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sponsorship-occasions__recipient,
+  .sponsorship-occasions__option {
+    transition: none;
+  }
+
+  .sponsorship-occasions__recipient {
+    transform: none;
+  }
+}

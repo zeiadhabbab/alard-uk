@@ -22,6 +22,14 @@
       if block.settings.show_dynamic_checkout and gift_card_recipient_feature_active == false
         assign show_dynamic_checkout = true
       endif
+
+      # Sponsorship layout: Shop Pay / Apple Pay buttons skip the form, so they would
+      # skip the dedication check and property. Always hide them there.
+      assign is_sponsorship = false
+      if section.settings.alard_sponsorship_mode
+        assign is_sponsorship = true
+        assign show_dynamic_checkout = false
+      endif
     -%}
 
     <product-form
@@ -59,7 +67,7 @@
           class="product-variant-id"
         >
 
-{% if product.tags contains 'trees-for-palestine' %}
+{% if product.tags contains 'trees-for-palestine' and is_sponsorship == false %}
   <style>
     .line-item-property__field label {
       font-size: 14px
@@ -106,7 +114,9 @@
               {%- if product.selected_or_first_available_variant.available == false or quantity_rule_soldout -%}
                 {{ 'products.product.sold_out' | t }}
               {%- else -%}
-                {%- if localization.language.iso_code == "en"-%}
+                {%- if is_sponsorship -%}
+                  {%- if localization.language.iso_code == "en" -%}Add sponsorship to cart{%- else -%}أضف الرعاية إلى السلة{%- endif -%}
+                {%- elsif localization.language.iso_code == "en"-%}
                 {{ 'products.product.add_to_cart' | t }}
                 {% else %}
                   أضف الى السلة

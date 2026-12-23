@@ -1,9 +1,18 @@
+{%- liquid
+  assign is_sponsorship = false
+  if section.settings.alard_sponsorship_mode
+    assign is_sponsorship = true
+  endif
+-%}
 <section
   id="MainProduct-{{ section.id }}"
-  class="page-width section-{{ section.id }}-padding"
+  class="page-width section-{{ section.id }}-padding{% if is_sponsorship %} sponsorship-mode{% endif %}"
   data-section="{{ section.id }}"
 >
   {{ 'component-accordion.css' | asset_url | stylesheet_tag }}
+  {%- if is_sponsorship -%}
+    {{ 'sponsorship-occasions.css' | asset_url | stylesheet_tag }}
+  {%- endif -%}
   {{ 'component-price.css' | asset_url | stylesheet_tag }}
   {%- if localization.language.iso_code == "en"-%}
     {{ 'component-slider.css' | asset_url | stylesheet_tag }}
@@ -372,7 +381,11 @@
             
             {%- when 'quantity_selector' -%}
               <div class="variant-quantity">
-                {% render 'product-variant-picker', product: product, block: block, product_form_id: product_form_id %}
+                {%- if is_sponsorship and product.has_only_default_variant == false -%}
+                  {%- render 'sponsorship-occasions', product: product, product_form_id: product_form_id, section: section -%}
+                {%- else -%}
+                  {% render 'product-variant-picker', product: product, block: block, product_form_id: product_form_id %}
+                {%- endif -%}
                 <div
                   id="Quantity-Form-{{ section.id }}"
                   class="product-form__input product-form__quantity{% if settings.inputs_shadow_vertical_offset != 0 and settings.inputs_shadow_vertical_offset < 0 %} product-form__quantity-top{% endif %}"
@@ -2226,6 +2239,13 @@
       "id": "enable_sticky_info",
       "default": true,
       "label": "t:sections.main-product.settings.enable_sticky_info.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "alard_sponsorship_mode",
+      "label": "Sponsorship / donation layout",
+      "info": "Shows a single image, lists variants as occasion choices without repeated prices, and asks the customer for a recipient name that is saved on the order. Use on a dedicated template (e.g. product.sponsorship).",
+      "default": false
     },
     {
       "type": "header",

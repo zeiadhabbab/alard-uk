@@ -1,0 +1,197 @@
+{%- comment -%}
+  Occasion picker + dedication field for sponsorship/donation products
+  (main-product section setting `alard_sponsorship_mode`, template product.sponsorship).
+
+  Replaces the variant dropdown: each variant is an "occasion" choice without a price
+  (the price above already shows it once). Picking one sets the product form's
+  hidden `id` input, updates the price, and reveals a dedication field whose label
+  depends on the occasion. The field sits outside the product <form> and joins it
+  through the `form` attribute, so product-form.js (`new FormData(form)`) sends it
+  as a line item property, e.g. `Birthday of: Sara`.
+
+  Behaviour lives in assets/sponsorship-occasions.js, styles in
+  assets/sponsorship-occasions.css. The JS relies on the data-* attributes only.
+
+  Occasions are decided by the variant title (anything from " (" on is dropped),
+  matched in lowercase, in this order. "another" must stay before "other".
+    own name / باسمي              -> Name
+    another / شخص آخر / هدية      -> Recipient name
+    birthday / عيد ميلاد          -> Birthday of
+    memory / ذكرى                 -> In memory of
+    other / أخرى / غير ذلك        -> Instructions (multi-line)
+    anything else                 -> Recipient name
+  Property names stay in English in both languages so orders read the same.
+
+  Accepts:
+  - product: {Object}
+  - product_form_id: {String} id of the product form
+  - section: {Object}
+{%- endcomment -%}
+
+{%- liquid
+  assign is_en = true
+  if localization.language.iso_code != 'en'
+    assign is_en = false
+  endif
+  assign preselected_variant = product.selected_variant
+-%}
+
+<script src="{{ 'sponsorship-occasions.js' | asset_url }}" defer="defer"></script>
+
+<div
+  class="sponsorship-occasions"
+  data-alard-occasions
+  data-section-id="{{ section.id }}"
+  data-form-id="{{ product_form_id }}"
+  data-msg-name="{% if is_en %}Please enter a name.{% else %}يرجى إدخال الاسم.{% endif %}"
+  data-msg-instructions="{% if is_en %}Please add your instructions.{% else %}يرجى كتابة التعليمات.{% endif %}"
+  data-msg-sold-out="{{ 'products.product.sold_out' | t | escape }}"
+  data-msg-add="{% if is_en %}Add sponsorship to cart{% else %}أضف الرعاية إلى السلة{% endif %}"
+>
+  <p class="sponsorship-occasions__label" id="SponsorshipOccasionLabel-{{ section.id }}">
+    {%- if is_en %}Choose an occasion{% else %}اختر المناسبة{% endif -%}
+  </p>
+  <div
+    class="sponsorship-occasions__list"
+    role="radiogroup"
+    aria-labelledby="SponsorshipOccasionLabel-{{ section.id }}"
+  >
+    {%- for variant in product.variants -%}
+      {%- liquid
+        assign occasion_label = variant.title | split: ' (' | first | strip
+        assign occasion_key = occasion_label | downcase
+
+        assign occasion_icon = 'person'
+        assign recipient_property = 'Recipient name'
+        assign recipient_multiline = false
+        if is_en
+          assign recipient_label = "Recipient's name"
+          assign recipient_placeholder = 'e.g. Layla Haddad'
+        else
+          assign recipient_label = 'اسم المُهدى إليه'
+          assign recipient_placeholder = 'مثال: ليلى حداد'
+        endif
+
+        if occasion_key contains 'own name' or occasion_key contains 'باسمي'
+          assign recipient_property = 'Name'
+          if is_en
+            assign recipient_label = 'Your name'
+            assign recipient_placeholder = 'Name to appear on the dedication'
+          else
+            assign recipient_label = 'اسمك'
+            assign recipient_placeholder = 'الاسم الذي سيظهر في الإهداء'
+          endif
+        elsif occasion_key contains 'another' or occasion_key contains 'شخص آخر' or occasion_key contains 'هدية'
+          assign occasion_icon = 'gift'
+        elsif occasion_key contains 'birthday' or occasion_key contains 'عيد ميلاد'
+          assign occasion_icon = 'cake'
+          assign recipient_property = 'Birthday of'
+          if is_en
+            assign recipient_label = "Birthday person's name"
+            assign recipient_placeholder = 'Who is celebrating?'
+          else
+            assign recipient_label = 'اسم صاحب عيد الميلاد'
+            assign recipient_placeholder = 'من يحتفل؟'
+          endif
+        elsif occasion_key contains 'memory' or occasion_key contains 'ذكرى'
+          assign occasion_icon = 'heart'
+          assign recipient_property = 'In memory of'
+          if is_en
+            assign recipient_label = 'In loving memory of'
+            assign recipient_placeholder = 'Name of your loved one'
+          else
+            assign recipient_label = 'إحياءً لذكرى'
+            assign recipient_placeholder = 'اسم الشخص العزيز'
+          endif
+        elsif occasion_key contains 'other' or occasion_key contains 'أخرى' or occasion_key contains 'غير ذلك'
+          assign occasion_icon = 'pencil'
+          assign recipient_property = 'Instructions'
+          assign recipient_multiline = true
+          if is_en
+            assign recipient_label = 'Your instructions'
+            assign recipient_placeholder = 'Tell us the name and how you would like the dedication to read'
+          else
+            assign recipient_label = 'تعليماتك'
+            assign recipient_placeholder = 'اكتب لنا الاسم وكيف تريد أن يُكتب الإهداء'
+          endif
+        endif
+
+        assign is_preselected = false
+        if preselected_variant and variant.id == preselected_variant.id
+          assign is_preselected = true
+        endif
+      -%}
+      <button
+        type="button"
+        role="radio"
+        class="sponsorship-occasions__option{% if is_preselected %} is-active{% endif %}"
+        data-alard-variant
+        data-variant-id="{{ variant.id }}"
+        data-price="{{ variant.price | money | escape }}"
+        data-available="{{ variant.available }}"
+        data-recipient-label="{{ recipient_label | escape }}"
+        data-recipient-property="{{ recipient_property | escape }}"
+        data-recipient-placeholder="{{ recipient_placeholder | escape }}"
+        data-recipient-multiline="{{ recipient_multiline }}"
+        aria-checked="{{ is_preselected }}"
+        {% unless variant.available %}disabled{% endunless %}
+      >
+        <span class="sponsorship-occasions__radio" aria-hidden="true"></span>
+        <span class="sponsorship-occasions__icon" aria-hidden="true">
+          {%- case occasion_icon -%}
+            {%- when 'gift' -%}
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7Zm0 0h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            {%- when 'cake' -%}
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1M2 21h20M7 8v3M12 8v3M17 8v3M7 4h.01M12 4h.01M17 4h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            {%- when 'heart' -%}
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            {%- when 'pencil' -%}
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            {%- else -%}
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          {%- endcase -%}
+        </span>
+        <span class="sponsorship-occasions__text">
+          <strong>{{ occasion_label | escape }}</strong>
+          {%- unless variant.available -%}<small>{{ 'products.product.sold_out' | t }}</small>{%- endunless -%}
+        </span>
+      </button>
+    {%- endfor -%}
+  </div>
+
+  <p class="sponsorship-occasions__error" role="alert" data-alard-occasion-error hidden>
+    {%- if is_en %}Please choose an occasion.{% else %}يرجى اختيار المناسبة.{% endif -%}
+  </p>
+
+  <div class="sponsorship-occasions__recipient" data-alard-recipient hidden>
+    <label class="sponsorship-occasions__recipient-label" for="SponsorshipRecipientInput-{{ section.id }}" data-alard-recipient-label>
+      {%- if is_en %}Recipient's name{% else %}اسم المُهدى إليه{% endif -%}
+    </label>
+    <input
+      id="SponsorshipRecipientInput-{{ section.id }}"
+      class="sponsorship-occasions__input"
+      type="text"
+      form="{{ product_form_id }}"
+      maxlength="100"
+      autocomplete="off"
+      data-alard-recipient-field
+      data-alard-recipient-input
+      disabled
+    >
+    <textarea
+      id="SponsorshipRecipientTextarea-{{ section.id }}"
+      class="sponsorship-occasions__input sponsorship-occasions__textarea"
+      form="{{ product_form_id }}"
+      maxlength="500"
+      rows="3"
+      data-alard-recipient-field
+      data-alard-recipient-textarea
+      hidden
+      disabled
+    ></textarea>
+    <p class="sponsorship-occasions__recipient-error" role="alert" data-alard-recipient-error hidden></p>
+    <p class="sponsorship-occasions__hint">
+      {%- if is_en %}We’ll use this for the dedication.{% else %}سنستخدم هذا في نص الإهداء.{% endif -%}
+    </p>
+  </div>
+</div>
